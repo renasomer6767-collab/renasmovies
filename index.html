@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جیهانەک بو سینەمایێ</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Vazirmatn for crisp Badini/Kurdish Arabic script + Space Grotesk & Inter for RENAS brand -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'Vazirmatn', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#08090C',
+                        charcoal: '#111319',
+                        surface: '#181B24',
+                        blueAccent: '#3B82F6',
+                        deepBlue: '#2563EB',
+                        cyanAccent: '#06B6D4',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.35s ease-out forwards',
+                        'slide-up': 'slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(18px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Prevent flash of wrong theme on page load -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('renas_theme');
+            if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+
+    <style>
+        /* Custom Scrollbar for Dark and Light Modes */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #F1F5F9; }
+        .dark ::-webkit-scrollbar-track { background: #08090C; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #272B38; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+        .dark ::-webkit-scrollbar-thumb:hover { background: #3F455A; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .film-grain {
+            background-image: radial-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+        .dark .film-grain {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+        .dark .glass {
+            background: rgba(17, 19, 25, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .movie-card {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+        .movie-card:hover {
+            transform: translateY(-6px) scale(1.015);
+            box-shadow: 0 20px 35px -15px rgba(37, 99, 235, 0.25), 0 0 20px -5px rgba(59, 130, 246, 0.2);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+
+        .poster-aspect { aspect-ratio: 2 / 3; }
+
+        /* Smooth theme transition */
+        body, header, main, footer, section, aside, button, input, select {
+            transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-obsidian dark:text-slate-100 font-sans antialiased selection:bg-blueAccent/25 selection:text-deepBlue dark:selection:text-sky-200 overflow-x-hidden min-h-screen flex flex-col">
+
+    <!-- STICKY NAVIGATION BAR -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 bg-white/80 dark:bg-obsidian/70 backdrop-blur-md border-b border-slate-200/80 dark:border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3 sm:gap-4">
+
+            <!-- Right Side (in RTL): Navigation Actions + Search + Theme Toggle -->
+            <div class="flex items-center gap-2 sm:gap-3 flex-1 justify-start">
+                <!-- Night / Day Mode Toggle Button (Top-Right corner in RTL) -->
+                <button
+                    id="themeToggleBtn"
+                    onclick="toggleTheme()"
+                    aria-label="گوهۆڕینا ڕەنگێ شەڤ و ڕۆژ"
+                    title="شەڤ / ڕۆژ"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-all active:scale-95 shrink-0"
+                >
+                    <!-- Sun Icon (shown in Dark Mode to switch to Day/ڕۆژ) -->
+                    <svg id="sunIcon" class="w-4 h-4 text-cyanAccent hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <!-- Moon Icon (shown in Light Mode to switch to Night/شەڤ) -->
+                    <svg id="moonIcon" class="w-4 h-4 text-deepBlue block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                    <span id="themeLabel" class="hidden sm:inline">ڕۆژ</span>
+                </button>
+
+                <!-- Search Bar -->
+                <div class="relative w-full max-w-[180px] sm:max-w-[250px]">
+                    <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input
+                        id="searchInput"
+                        type="text"
+                        placeholder="ل فلمان بگەڕە..."
+                        class="w-full pr-10 pl-8 py-2 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-blueAccent focus:bg-white dark:focus:bg-white/10 focus:ring-2 focus:ring-blueAccent/20 transition-all"
+                    >
+                    <button id="clearSearchBtn" aria-label="پاقژکرن" class="hidden absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Mobile Watchlist Button -->
+                <button onclick="toggleWatchlistDrawer()" aria-label="لیستا من" class="md:hidden relative p-2.5 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/10 transition-colors shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                    </svg>
+                    <span id="mobileWatchlistCount" class="absolute -top-1 -left-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full bg-deepBlue text-white">0</span>
+                </button>
+            </div>
+
+            <!-- Center Desktop Navigation Links (Badini) -->
+            <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600 dark:text-slate-300">
+                <a href="#home" class="text-slate-900 dark:text-white hover:text-blueAccent dark:hover:text-white transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:right-0 after:w-full after:h-0.5 after:bg-blueAccent after:rounded-full">دەستپێک</a>
+                <a href="#catalog" onclick="setSortAndScroll('trending')" class="hover:text-blueAccent dark:hover:text-white transition-colors">یێن بەربەلاڤ</a>
+                <a href="#catalog" onclick="scrollToGenres()" class="hover:text-blueAccent dark:hover:text-white transition-colors">جۆر</a>
+                <button onclick="toggleWatchlistDrawer()" class="hover:text-blueAccent dark:hover:text-white transition-colors flex items-center gap-2">
+                    لیستا من
+                    <span id="navWatchlistCount" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-bold rounded-full bg-deepBlue text-white shadow-sm shadow-blueAccent/50 transition-transform">0</span>
+                </button>
+            </nav>
+
+            <!-- Brand Logo: RENAS (Top-Left Corner visually in RTL) -->
+            <a href="#home" dir="ltr" class="flex items-center gap-2.5 group shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyanAccent via-blueAccent to-deepBlue flex items-center justify-center shadow-lg shadow-blueAccent/30 group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5 text-white fill-current" viewBox="0 0 24 24">
+                        <path d="M4 6.47L5.76 10H20v8H4V6.47M22 4h-4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4z"/>
+                    </svg>
+                </div>
+                <span class="font-display font-bold text-xl sm:text-2xl tracking-tight text-slate-900 dark:text-white">
+                    RE<span class="text-transparent bg-clip-text bg-gradient-to-r from-cyanAccent to-blueAccent">NAS</span>
+                </span>
+            </a>
+        </div>
+    </header>
+
+    <!-- HERO SPOTLIGHT SECTION (Clean Empty Ready State) -->
+    <section id="home" class="relative w-full min-h-[72vh] sm:min-h-[78vh] flex items-end pb-14 sm:pb-20 pt-28 overflow-hidden">
+        <div class="absolute inset-0 bg-slate-100 dark:bg-[#070B14]">
+            <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_rgba(6,182,212,0.18),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(59,130,246,0.20),_transparent_50%)]"></div>
+            <svg class="absolute left-[-10%] top-[-5%] w-[860px] h-[860px] opacity-30 dark:opacity-25 pointer-events-none animate-pulse-slow" viewBox="0 0 600 600" fill="none">
+                <circle cx="300" cy="300" r="260" stroke="url(#heroGrad1)" stroke-width="1.5" stroke-dasharray="6 12"/>
+                <circle cx="300" cy="300" r="190" stroke="url(#heroGrad2)" stroke-width="1"/>
+                <circle cx="300" cy="300" r="120" fill="url(#heroGlow)" opacity="0.45"/>
+                <defs>
+                    <linearGradient id="heroGrad1" x1="0" y1="0" x2="600" y2="600" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#06B6D4"/>
+                        <stop offset="1" stop-color="#2563EB"/>
+                    </linearGradient>
+                    <linearGradient id="heroGrad2" x1="600" y1="0" x2="0" y2="600" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#38BDF8"/>
+                        <stop offset="1" stop-color="#3B82F6"/>
+                    </linearGradient>
+                    <radialGradient id="heroGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(300 300) rotate(90) scale(120)">
+                        <stop stop-color="#3B82F6"/>
+                        <stop offset="1" stop-color="#08090C" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+            </svg>
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-50 via-slate-50/70 to-transparent dark:from-obsidian dark:via-obsidian/65 dark:to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-l from-slate-50 via-slate-50/60 to-transparent dark:from-obsidian dark:via-obsidian/70 dark:to-transparent"></div>
+            <div class="absolute inset-0 film-grain opacity-60"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div id="heroContent" class="max-w-2xl animate-slide-up">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blueAccent/10 border border-blueAccent/30 backdrop-blur-md text-xs font-bold tracking-wide text-deepBlue dark:text-cyanAccent mb-5">
+                    <span class="w-2 h-2 rounded-full bg-blueAccent dark:bg-cyanAccent"></span>
+                    سێنەمایا تایبەت
+                </div>
+                <h1 class="font-display font-extrabold text-4xl sm:text-6xl lg:text-7xl tracking-tight text-slate-900 dark:text-white leading-[1.15] mb-8">
+                    فلمێن بێسنوور دگەل <span dir="ltr" class="inline-block text-transparent bg-clip-text bg-gradient-to-r from-cyanAccent via-blueAccent to-deepBlue">RENAS</span>
+                </h1>
+                <a href="#catalog" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-blueAccent to-cyanAccent hover:from-deepBlue hover:to-blueAccent text-white font-semibold text-sm sm:text-base shadow-lg shadow-blueAccent/25 transition-all active:scale-95">
+                    فلمان ببینە
+                    <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN CATALOG SECTION -->
+    <main id="catalog" class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-10 sm:py-14">
+
+        <!-- Filter & Sort Bar -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-8 border-b border-slate-200 dark:border-white/10">
+            <div id="genreFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0"></div>
+
+            <div class="flex items-center justify-between lg:justify-end gap-4 shrink-0">
+                <span id="resultsCount" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">0 فلم هاتنە دیتن</span>
+                <div class="relative">
+                    <select
+                        id="sortSelect"
+                        class="appearance-none bg-white dark:bg-surface border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200 text-sm font-medium rounded-xl pr-4 pl-10 py-2.5 focus:outline-none focus:border-blueAccent focus:ring-2 focus:ring-blueAccent/20 cursor-pointer transition-all"
+                    >
+                        <option value="trending">ڕێزکرن: یێن بەربەلاڤ</option>
+                        <option value="rating">ڕێزکرن: بلندترین نمرە</option>
+                        <option value="newest">ڕێزکرن: نویترین</option>
+                    </select>
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clean Empty Movie Grid (No empty-state text message) -->
+        <div id="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-7 mt-8 min-h-[120px]"></div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-200 dark:border-white/10 bg-white/60 dark:bg-charcoal/50 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col items-center gap-4 text-sm text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-2">
+                <span dir="ltr" class="font-display font-bold text-slate-900 dark:text-white">RE<span class="text-cyanAccent">NAS</span></span>
+                <span>•</span>
+                <span>کۆما فلمێن تە یێن هەلبژارتی.</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-3">
+                <p class="text-sm text-slate-600 dark:text-slate-400">
+                    Created by <span class="font-semibold text-blueAccent">Renas</span>
+                </p>
+                <div class="flex items-center gap-3" dir="ltr">
+                    <!-- Telegram -->
+                    <a href="https://t.me/renas_blue_website" target="_blank" rel="noopener noreferrer"
+                       class="flex items-center gap-2 px-4 py-2 rounded-full bg-blueAccent/15 hover:bg-blueAccent/30 border border-blueAccent/30 text-deepBlue dark:text-cyanAccent text-sm font-medium transition">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                        </svg>
+                        <span>Telegram</span>
+                    </a>
+
+                    <!-- Instagram -->
+                    <a href="https://instagram.com/chris_clyde01" target="_blank" rel="noopener noreferrer"
+                       class="flex items-center gap-2 px-4 py-2 rounded-full bg-blueAccent/15 hover:bg-blueAccent/30 border border-blueAccent/30 text-deepBlue dark:text-cyanAccent text-sm font-medium transition">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                        </svg>
+                        <span>Instagram</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="text-xs text-slate-400 dark:text-slate-500">
+                هەمی ماف پاراستینە © 2026
+            </div>
+        </div>
+    </footer>
+
+    <!-- MOVIE DETAIL MODAL -->
+    <div id="movieModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6">
+        <div onclick="closeMovieModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm animate-fade-in"></div>
+
+        <div class="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-white dark:bg-charcoal border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl animate-slide-up z-10">
+            <button onclick="closeMovieModal()" aria-label="گرتن" class="absolute top-4 left-4 z-30 w-10 h-10 rounded-full bg-black/60 hover:bg-black/90 border border-white/15 text-white flex items-center justify-center transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <div id="modalTrailerArea" class="relative w-full aspect-video bg-slate-900 overflow-hidden flex items-center justify-center border-b border-slate-200 dark:border-white/10">
+                <img id="modalBackdrop" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-70">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30"></div>
+                <div class="relative z-10 text-center px-6">
+                    <p id="modalTrailerLabel" class="text-xs sm:text-sm font-semibold tracking-wider text-slate-200">پێشاندانا ترەیلەری</p>
+                </div>
+            </div>
+
+            <div class="p-6 sm:p-8">
+                <div class="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-6">
+                    <div class="flex-1">
+                        <div class="flex flex-wrap items-center gap-2.5 mb-2">
+                            <span id="modalGenre" class="px-2.5 py-0.5 rounded-full bg-blueAccent/15 border border-blueAccent/30 text-xs font-semibold text-deepBlue dark:text-cyanAccent"></span>
+                            <span id="modalYear" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+                            <span class="text-slate-400">•</span>
+                            <span id="modalDuration" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+                            <span class="text-slate-400">•</span>
+                            <span id="modalRating" class="inline-flex items-center gap-1 text-xs font-bold text-deepBlue dark:text-cyanAccent"></span>
+                        </div>
+                        <h2 id="modalTitle" class="font-display font-bold text-2xl sm:text-4xl text-slate-900 dark:text-white mb-3"></h2>
+                        <p id="modalSynopsis" class="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed"></p>
+                    </div>
+                    <div class="shrink-0">
+                        <button id="modalWatchlistBtn" class="w-full md:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm transition-all active:scale-95"></button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-5 border-y border-slate-200 dark:border-white/10">
+                    <div>
+                        <span class="block text-xs text-slate-400 dark:text-slate-500 font-semibold mb-1">دەرهێنەر</span>
+                        <span id="modalDirector" class="text-sm sm:text-base text-slate-900 dark:text-slate-100 font-medium"></span>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-slate-400 dark:text-slate-500 font-semibold mb-1">ئەکتەر</span>
+                        <span id="modalCast" class="text-sm sm:text-base text-slate-900 dark:text-slate-100 font-medium"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE-OVER WATCHLIST DRAWER -->
+    <div id="watchlistDrawer" class="fixed inset-0 z-50 hidden">
+        <div onclick="toggleWatchlistDrawer()" class="absolute inset-0 bg-black/65 backdrop-blur-sm animate-fade-in"></div>
+
+        <aside class="absolute left-0 top-0 bottom-0 w-full max-w-md bg-white dark:bg-charcoal border-r border-slate-200 dark:border-white/10 shadow-2xl flex flex-col z-10 animate-slide-up sm:animate-none">
+            <div class="p-5 sm:p-6 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <h2 class="font-display font-bold text-xl text-slate-900 dark:text-white">لیستا من</h2>
+                    <span id="drawerCountBadge" class="px-2 py-0.5 text-xs font-bold rounded-full bg-blueAccent/15 text-deepBlue dark:text-cyanAccent border border-blueAccent/30">0</span>
+                </div>
+                <button onclick="toggleWatchlistDrawer()" aria-label="گرتن" class="p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="watchlistItems" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+            <div class="p-5 border-t border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-obsidian/50">
+                <button onclick="clearAllWatchlist()" class="w-full py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-colors">
+                    پاقژکرنا لیستێ
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toastContainer" class="fixed bottom-5 left-5 z-[60] flex flex-col gap-2.5 pointer-events-none"></div>
+
+    <!-- APPLICATION SCRIPT -->
+    <script>
+        /*
+         * فلمێن خۆ ل ڤێرێ زێدە بکە:
+         * {
+         *   id: 1,
+         *   title: "ناڤێ فلمی",
+         *   genre: "ئەکشن",
+         *   year: 2026,
+         *   rating: 8.5,
+         *   trendingScore: 95,
+         *   duration: "2س 05خ",
+         *   director: "ناڤێ دەرهێنەری",
+         *   cast: "ئەکتەر 1، ئەکتەر 2",
+         *   synopsis: "کورتیا فلمی ل ڤێرێ بنڤیسە.",
+         *   poster: "posters/my-movie.jpg"
+         * }
+         */
+        const movies = [];
+
+        const genres = ["هەمی", "ئەکشن", "زانستی", "ترس", "دراما", "کۆمێدی", "بەڵگەنامەیی"];
+
+        let state = {
+            selectedGenre: "هەمی",
+            sortBy: "trending",
+            searchQuery: "",
+            watchlist: JSON.parse(localStorage.getItem("renas_watchlist") || "[]"),
+            activeMovieId: null
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            syncThemeButtonLabel();
+            renderGenreFilters();
+            renderMovies();
+            updateWatchlistBadges();
+
+            const searchInput = document.getElementById("searchInput");
+            const clearBtn = document.getElementById("clearSearchBtn");
+            searchInput.addEventListener("input", (e) => {
+                state.searchQuery = e.target.value.trim().toLowerCase();
+                clearBtn.classList.toggle("hidden", !state.searchQuery);
+                renderMovies();
+            });
+            clearBtn.addEventListener("click", () => {
+                searchInput.value = "";
+                state.searchQuery = "";
+                clearBtn.classList.add("hidden");
+                renderMovies();
+            });
+
+            document.getElementById("sortSelect").addEventListener("change", (e) => {
+                state.sortBy = e.target.value;
+                renderMovies();
+            });
+
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    closeMovieModal();
+                    const drawer = document.getElementById("watchlistDrawer");
+                    if (!drawer.classList.contains("hidden")) toggleWatchlistDrawer();
+                }
+            });
+
+            window.addEventListener("scroll", () => {
+                const nav = document.getElementById("navbar");
+                if (window.scrollY > 40) {
+                    nav.classList.add("shadow-lg");
+                } else {
+                    nav.classList.remove("shadow-lg");
+                }
+            });
+        });
+
+        // Night / Day Mode Toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.contains("dark");
+            if (isDark) {
+                html.classList.remove("dark");
+                localStorage.setItem("renas_theme", "light");
+            } else {
+                html.classList.add("dark");
+                localStorage.setItem("renas_theme", "dark");
+            }
+            syncThemeButtonLabel();
+        }
+
+        function syncThemeButtonLabel() {
+            const isDark = document.documentElement.classList.contains("dark");
+            const label = document.getElementById("themeLabel");
+            if (label) {
+                // Show opposite mode name as the action label
+                label.textContent = isDark ? "ڕۆژ" : "شەڤ";
+            }
+        }
+
+        function renderGenreFilters() {
+            const container = document.getElementById("genreFilters");
+            container.innerHTML = genres.map(genre => {
+                const isActive = state.selectedGenre === genre;
+                return `
+                    <button
+                        onclick="selectGenre('${genre}')"
+                        class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all active:scale-95 ${
+                            isActive
+                            ? 'bg-gradient-to-r from-blueAccent to-cyanAccent text-white shadow-md shadow-blueAccent/30'
+                            : 'bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-blueAccent dark:hover:text-white'
+                        }"
+                    >
+                        ${genre}
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function selectGenre(genre) {
+            state.selectedGenre = genre;
+            renderGenreFilters();
+            renderMovies();
+        }
+
+        function setSortAndScroll(sortVal) {
+            state.sortBy = sortVal;
+            document.getElementById("sortSelect").value = sortVal;
+            renderMovies();
+        }
+
+        function scrollToGenres() {
+            document.getElementById("genreFilters").scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        function renderMovies() {
+            const grid = document.getElementById("movieGrid");
+            const resultsCount = document.getElementById("resultsCount");
+
+            let filtered = movies.filter(m => {
+                const matchesGenre = state.selectedGenre === "هەمی" || m.genre === state.selectedGenre;
+                const matchesSearch = !state.searchQuery ||
+                    (m.title || "").toLowerCase().includes(state.searchQuery) ||
+                    (m.director || "").toLowerCase().includes(state.searchQuery) ||
+                    (m.genre || "").toLowerCase().includes(state.searchQuery);
+                return matchesGenre && matchesSearch;
+            });
+
+            if (state.sortBy === "rating") {
+                filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+            } else if (state.sortBy === "newest") {
+                filtered.sort((a, b) => (b.year || 0) - (a.year || 0));
+            } else {
+                filtered.sort((a, b) => (b.trendingScore || 0) - (a.trendingScore || 0));
+            }
+
+            resultsCount.textContent = `${filtered.length} فلم هاتنە دیتن`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = "";
+                return;
+            }
+
+            grid.innerHTML = filtered.map(movie => {
+                const inWatchlist = state.watchlist.includes(movie.id);
+                return `
+                    <article
+                        class="movie-card group relative rounded-2xl bg-white dark:bg-charcoal border border-slate-200 dark:border-white/10 overflow-hidden cursor-pointer flex flex-col"
+                        onclick="openMovieModal(${movie.id})"
+                    >
+                        <div class="poster-aspect relative w-full overflow-hidden bg-slate-100 dark:bg-surface">
+                            ${movie.poster ? `<img src="${movie.poster}" alt="${movie.title}" class="w-full h-full object-cover">` : ''}
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25"></div>
+                            <div class="absolute top-3 right-3">
+                                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-black/60 backdrop-blur-md border border-white/15 text-xs font-bold text-cyanAccent">
+                                    ★ ${(movie.rating || 0).toFixed(1)}
+                                </span>
+                            </div>
+                            <button
+                                onclick="event.stopPropagation(); toggleWatchlist(${movie.id})"
+                                aria-label="زێدەکرن بو لیستا من"
+                                class="absolute top-3 left-3 w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md border transition-all active:scale-90 ${
+                                    inWatchlist
+                                    ? 'bg-deepBlue border-blueAccent text-white'
+                                    : 'bg-black/50 border-white/15 text-slate-200 hover:bg-black/80 hover:text-white'
+                                }"
+                            >
+                                ${inWatchlist ? '✓' : '+'}
+                            </button>
+                        </div>
+                        <div class="p-3.5 sm:p-4 bg-white dark:bg-charcoal">
+                            <h4 class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white truncate mb-1">${movie.title}</h4>
+                            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                                <span>${movie.year || ''} • ${movie.duration || ''}</span>
+                                <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 font-medium">${movie.genre || ''}</span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function toggleWatchlist(movieId) {
+            const movie = movies.find(m => m.id === movieId);
+            if (!movie) return;
+
+            const index = state.watchlist.indexOf(movieId);
+            if (index > -1) {
+                state.watchlist.splice(index, 1);
+                showToast(`"${movie.title}" ژ لیستا تە هاتە لادان`, "remove");
+            } else {
+                state.watchlist.push(movieId);
+                showToast(`"${movie.title}" ل لیستا تە هاتە زێدەکرن`, "add");
+            }
+
+            localStorage.setItem("renas_watchlist", JSON.stringify(state.watchlist));
+            updateWatchlistBadges();
+            renderMovies();
+            renderWatchlistDrawer();
+            if (state.activeMovieId === movieId) updateModalWatchlistButton(movieId);
+        }
+
+        function updateWatchlistBadges() {
+            const count = state.watchlist.length;
+            document.getElementById("navWatchlistCount").textContent = count;
+            document.getElementById("mobileWatchlistCount").textContent = count;
+            document.getElementById("drawerCountBadge").textContent = count;
+        }
+
+        function toggleWatchlistDrawer() {
+            const drawer = document.getElementById("watchlistDrawer");
+            const isHidden = drawer.classList.contains("hidden");
+            if (isHidden) {
+                renderWatchlistDrawer();
+                drawer.classList.remove("hidden");
+                document.body.classList.add("overflow-hidden");
+            } else {
+                drawer.classList.add("hidden");
+                document.body.classList.remove("overflow-hidden");
+            }
+        }
+
+        function renderWatchlistDrawer() {
+            const container = document.getElementById("watchlistItems");
+            const saved = state.watchlist.map(id => movies.find(m => m.id === id)).filter(Boolean);
+            if (saved.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-16">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center mb-3 text-slate-400 dark:text-slate-500">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                        </div>
+                        <p class="text-slate-900 dark:text-white font-semibold mb-1">لیستا تە یا ڤالایە</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 max-w-[210px]">ب کلیککرن ل سەر (+) ل سەر هەر فلمەکی، دشێی ل ڤێرێ هەلگری.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = saved.map(movie => `
+                <div class="flex items-center gap-3.5 p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/5 hover:border-blueAccent/40 transition-colors">
+                    <div class="flex-1 min-w-0 cursor-pointer" onclick="toggleWatchlistDrawer(); openMovieModal(${movie.id})">
+                        <h4 class="font-display font-bold text-sm text-slate-900 dark:text-white truncate">${movie.title}</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${movie.year || ''} • ${movie.genre || ''}</p>
+                    </div>
+                    <button onclick="toggleWatchlist(${movie.id})" aria-label="لادان" class="p-2 rounded-lg text-slate-400 hover:text-blueAccent hover:bg-blueAccent/10 transition-colors">
+                        ✕
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        function clearAllWatchlist() {
+            state.watchlist = [];
+            localStorage.setItem("renas_watchlist", "[]");
+            updateWatchlistBadges();
+            renderMovies();
+            renderWatchlistDrawer();
+        }
+
+        function openMovieModal(movieId) {
+            const movie = movies.find(m => m.id === movieId);
+            if (!movie) return;
+            state.activeMovieId = movieId;
+            document.getElementById("modalTitle").textContent = movie.title || "";
+            document.getElementById("modalGenre").textContent = movie.genre || "";
+            document.getElementById("modalYear").textContent = movie.year || "";
+            document.getElementById("modalDuration").textContent = movie.duration || "";
+            document.getElementById("modalRating").textContent = `★ ${(movie.rating || 0).toFixed(1)} / 10`;
+            document.getElementById("modalSynopsis").textContent = movie.synopsis || "";
+            document.getElementById("modalDirector").textContent = movie.director || "";
+            document.getElementById("modalCast").textContent = movie.cast || "";
+
+            const backdrop = document.getElementById("modalBackdrop");
+            if (movie.poster) {
+                backdrop.src = movie.poster;
+                backdrop.classList.remove("hidden");
+            } else {
+                backdrop.classList.add("hidden");
+            }
+
+            updateModalWatchlistButton(movieId);
+            const modal = document.getElementById("movieModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.body.classList.add("overflow-hidden");
+        }
+
+        function closeMovieModal() {
+            const modal = document.getElementById("movieModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            document.body.classList.remove("overflow-hidden");
+            state.activeMovieId = null;
+        }
+
+        function updateModalWatchlistButton(movieId) {
+            const btn = document.getElementById("modalWatchlistBtn");
+            const inList = state.watchlist.includes(movieId);
+            btn.onclick = () => toggleWatchlist(movieId);
+            if (inList) {
+                btn.className = "w-full md:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm bg-deepBlue/15 dark:bg-deepBlue/25 border border-blueAccent/50 text-deepBlue dark:text-sky-200 hover:bg-deepBlue/25 dark:hover:bg-deepBlue/40 transition-all active:scale-95";
+                btn.textContent = "لادان ژ لیستا من";
+            } else {
+                btn.className = "w-full md:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm bg-gradient-to-r from-blueAccent to-cyanAccent text-white hover:from-deepBlue hover:to-blueAccent shadow-lg shadow-blueAccent/20 transition-all active:scale-95";
+                btn.textContent = "+ زێدەکرن بو لیستا من";
+            }
+        }
+
+        function showToast(message, type = "add") {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl glass shadow-2xl border text-sm font-medium text-slate-900 dark:text-white animate-slide-up ${
+                type === "add" ? "border-cyanAccent/40" : "border-blueAccent/40"
+            }`;
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full ${type === 'add' ? 'bg-cyanAccent' : 'bg-blueAccent'}"></span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(10px)";
+                toast.style.transition = "all 0.3s ease";
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
